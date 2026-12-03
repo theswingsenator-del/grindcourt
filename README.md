@@ -6,6 +6,8 @@ A missed deadline becomes a case. GrindCourt records which commitment slipped, c
 
 **Stack** · Next.js App Router, TypeScript, PostgreSQL, Supabase Auth and Realtime, Web Push
 
+[Explore the weekly report](https://theswingsenator-del.github.io/grindcourt/) · [Play the case walkthrough](https://theswingsenator-del.github.io/grindcourt/walkthrough.html)
+
 ![Weekly report showing nine of twelve shared tasks completed and one receipt awaiting review](docs/images/weekly-review.png)
 
 *Captured from the running application with fictional partner records.*
