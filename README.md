@@ -1,10 +1,12 @@
 # GrindCourt
 
+**Emmanuel Oladele** · [GitHub profile](https://github.com/theswingsenator-del)
+
 Two accountability partners agree on deadlines, share progress, and review consequences when a commitment slips. This repository contains the personal edition of a Next.js and Supabase PWA.
 
 [Open the live sign-in page](https://grindcourt.samandjaytech.com/) · [Read the case study](https://emmanuel-oladele.vercel.app/projects/grindcourt)
 
-[Watch the animated case walkthrough](public/walkthrough.gif)
+![Animated walkthrough of a shared commitment, fine, receipt approval and weekly review](public/walkthrough.gif)
 
 ## Review a case
 
