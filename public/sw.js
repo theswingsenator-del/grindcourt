@@ -1,5 +1,5 @@
-const CACHE = "grindcourt-v2";
-const CORE_ASSETS = ["/", "/manifest.json"];
+const CACHE = "grindcourt-public-v3";
+const CORE_ASSETS = ["/manifest.json", "/walkthrough.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE_ASSETS)));
@@ -9,7 +9,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("grindcourt-") && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -18,13 +18,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.pathname === "/review") return;
-  if (url.pathname.startsWith("/api/")) return; // never cache API calls
+  if (url.origin !== self.location.origin || event.request.headers.has("rsc")) return;
+  const publicAsset = CORE_ASSETS.includes(url.pathname) ||
+    url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/");
+  if (!publicAsset) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {
         const clone = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, clone));
+        if (res.ok && !res.redirected) event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, clone)));
         return res;
       })
       .catch(async () => {
@@ -35,10 +37,6 @@ self.addEventListener("fetch", (event) => {
         // response is null"). Always fall back to a real Response.
         const cached = await caches.match(event.request);
         if (cached) return cached;
-        if (event.request.mode === "navigate") {
-          const shell = await caches.match("/");
-          if (shell) return shell;
-        }
         return new Response("Offline — try again in a moment.", {
           status: 503,
           headers: { "Content-Type": "text/plain" },

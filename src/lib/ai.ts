@@ -13,7 +13,7 @@
 
 const ANTHROPIC_MODEL = "claude-sonnet-5";
 const GEMINI_MODEL = "gemini-2.0-flash";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 
 async function callAnthropic(systemPrompt: string, userPrompt: string): Promise<string> {
   const key = process.env.ANTHROPIC_API_KEY;

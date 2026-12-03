@@ -14,6 +14,22 @@ interface ChatEntry {
   actionSummary: string | null;
 }
 
+function summarizeStoredAction(action: JudgeChatMessage["action_json"]): string | null {
+  if (!action) return null;
+  switch (action.type) {
+    case "reassign_task":
+      return "Reassigned a task";
+    case "edit_task":
+      return "Edited a task";
+    case "create_task":
+      return "Created a task";
+    case "hold_task":
+      return action.approval_status === "pending" ? "Held a task" : "Released a task hold";
+    default:
+      return null;
+  }
+}
+
 export default function TalkPage() {
   const router = useRouter();
   const { appUser, loading: sessionLoading } = useSession();
@@ -49,22 +65,6 @@ export default function TalkPage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [entries]);
-
-  function summarizeStoredAction(action: JudgeChatMessage["action_json"]): string | null {
-    if (!action) return null;
-    switch (action.type) {
-      case "reassign_task":
-        return "Reassigned a task";
-      case "edit_task":
-        return "Edited a task";
-      case "create_task":
-        return "Created a task";
-      case "hold_task":
-        return action.approval_status === "pending" ? "Held a task" : "Released a task hold";
-      default:
-        return null;
-    }
-  }
 
   async function send() {
     const message = input.trim();
