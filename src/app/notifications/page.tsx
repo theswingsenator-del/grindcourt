@@ -199,6 +199,7 @@ export default function NotificationsPage() {
           </div>
         </header>
 
+        <Link href="/review" className="panel rounded-xl p-4 font-bold">Open weekly partner review →</Link>
         {data?.latestUpdate && (
           <div className="rise rise-2 carousel">
             <Link
