@@ -113,7 +113,6 @@ export default function AssistantExperience({
       return;
     }
     let i = 0;
-    setThinkingLine(THINKING_LINES[0]);
     thinkingTimer.current = setInterval(() => {
       i = (i + 1) % THINKING_LINES.length;
       setThinkingLine(THINKING_LINES[i]);
@@ -125,6 +124,7 @@ export default function AssistantExperience({
 
   async function parse() {
     if (!text.trim()) return;
+    setThinkingLine(THINKING_LINES[0]);
     setParsing(true);
     setParseError("");
     const combinedText = why.trim() ? `${text.trim()} — ${why.trim()}` : text.trim();

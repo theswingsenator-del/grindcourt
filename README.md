@@ -2,15 +2,19 @@
 
 **Emmanuel Oladele** · [GitHub profile](https://github.com/theswingsenator-del)
 
-Two accountability partners agree on deadlines, share progress, and review consequences when a commitment slips. This repository contains the personal edition of a Next.js and Supabase PWA.
+A missed deadline becomes a case. GrindCourt records which commitment slipped, calculates a fine from that partner’s recent history, and lets the other partner review the receipt. The weekly report brings outstanding work and proof requests into one view.
 
-[Open the live sign-in page](https://grindcourt.samandjaytech.com/) · [Read the case study](https://emmanuel-oladele.vercel.app/projects/grindcourt)
+**Stack** · Next.js App Router, TypeScript, PostgreSQL, Supabase Auth and Realtime, Web Push
 
-![Animated walkthrough of a shared commitment, fine, receipt approval and weekly review](public/walkthrough.gif)
+![Weekly report showing nine of twelve shared tasks completed and one receipt awaiting review](docs/images/weekly-review.png)
 
-## Review a case
+*Captured from the running application with fictional partner records.*
 
-Open [the animated walkthrough](public/walkthrough.html) in a browser after checkout, or visit `/walkthrough.html` when running this revision locally. Five chapters follow a fictional proposal through commitment, fine assessment, payment proof, notification and weekly review. Each implementation link opens the relevant source. The sample runs entirely in the browser.
+[Watch the animated case walkthrough](public/walkthrough.gif) · [Read the case study](https://emmanuel-oladele.vercel.app/projects/grindcourt) · [Partner sign-in](https://grindcourt.samandjaytech.com/)
+
+## Trace a case through the code
+
+Start with a missed deadline. The scanner decides whether it qualifies, the fine service calculates the consequence, and the ledger records the human decision to approve payment. These links follow that path.
 
 | Follow the decision | Inspect the implementation |
 | --- | --- |
@@ -21,7 +25,7 @@ Open [the animated walkthrough](public/walkthrough.html) in a browser after chec
 | What can a partner review each week? | [Report query](supabase/migrations/0011_partner_weekly_review.sql), [report page](src/app/review/page.tsx), [PostgreSQL regression test](tests/review.test.mjs) |
 | How does personal work stay private? | [Task visibility and personal-stake policies](supabase/migrations/0009_personal_mode.sql) |
 
-Payments happen outside the app. GrindCourt records a fine, accepts an image receipt, and lets the other partner approve it. Staff administration, video evidence and client deployment metrics require separate evidence from the private edition.
+Payments happen outside the app. GrindCourt records a fine, accepts an image receipt, and lets the other partner approve it. This public edition supports two accountability partners.
 
 ## Run locally
 
@@ -33,8 +37,8 @@ npm test
 npm run dev
 ```
 
-Open [the local walkthrough](http://localhost:3000/walkthrough.html). For the authenticated app, copy `.env.example` to `.env.local`, configure your Supabase project, and apply the SQL in [migrations](supabase/migrations) in numeric order. At 0002, create the two Auth users using the email mapping in [the login form](src/app/login/page.tsx) and replace the template UUIDs before executing it. Configure VAPID for push, the AI provider for judging and planning, and an authenticated scheduled call to the cron scan for enforcement. Keep the service-role key on the server.
+Open [the sample weekly report](http://localhost:3000/demo) to compare two fictional weeks using the same report component as the authenticated app. Open [the local walkthrough](http://localhost:3000/walkthrough.html). For the authenticated app, copy `.env.example` to `.env.local`, configure your Supabase project, and apply the SQL in [migrations](supabase/migrations) in numeric order. At 0002, create the two Auth users using the email mapping in [the login form](src/app/login/page.tsx) and replace the template UUIDs before executing it. Configure VAPID for push, the AI provider for judging and planning, and an authenticated scheduled call to the cron scan for enforcement. Keep the service-role key on the server.
 
 Sign in, open **Inbox → Open weekly partner review**, and switch between Monday–Sunday UTC weeks. The report counts approved shared tasks by due date and fines by issue date. Their statuses are current when the report runs. An existing installation through migration 0010 needs only migration 0011 for this report.
 
-Run `npm run build` for production verification. CI runs the domain and database tests, lints the review page and builds the app.
+Run `npm run build` for production verification. CI runs the domain and database tests, lints the full project with zero warnings allowed and builds the app.

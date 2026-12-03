@@ -33,7 +33,7 @@ function isMobile(): boolean {
 
 export default function InstallPrompt() {
   const [visible, setVisible] = useState(false);
-  const [ios, setIos] = useState(false);
+  const ios = isIOS();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosSteps, setShowIosSteps] = useState(false);
 
@@ -42,9 +42,9 @@ export default function InstallPrompt() {
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
     if (Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return;
 
-    setIos(isIOS());
     if (isIOS()) {
-      setVisible(true);
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
     } else {
       const handler = (e: Event) => {
         e.preventDefault();

@@ -11,5 +11,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx eslint src/app/review/page.tsx
+      - run: npm run lint -- --max-warnings=0
       - run: npm run build

@@ -36,20 +36,6 @@ export default function SettingsPage() {
   const [sendingTest, setSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
 
-  async function load() {
-    const res = await fetch("/api/settings");
-    if (res.status === 401) {
-      router.push("/login");
-      return;
-    }
-    const json = await res.json();
-    setSettings(json.settings ?? null);
-    setAuditorSampleSize(json.auditor_sample_size ?? 0);
-    setPushSubCount(json.push_subscription_count ?? 0);
-    setLastPushSentCount(json.last_notification_push_sent_count ?? null);
-    setLoading(false);
-  }
-
   async function sendTestPush() {
     setSendingTest(true);
     setTestResult(null);
@@ -64,9 +50,29 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await fetch("/api/settings", { signal: controller.signal });
+        if (res.status === 401) {
+          router.push("/login");
+          return;
+        }
+        if (!res.ok) throw new Error("Settings unavailable");
+        const json = await res.json();
+        setSettings(json.settings ?? null);
+        setAuditorSampleSize(json.auditor_sample_size ?? 0);
+        setPushSubCount(json.push_subscription_count ?? 0);
+        setLastPushSentCount(json.last_notification_push_sent_count ?? null);
+      } catch {
+        if (!controller.signal.aborted) setSettings(null);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [router]);
 
   async function updateSetting(patch: Partial<Pick<ConductSettings, "nag_tone" | "predictor_enabled">>) {
     setSaving(true);
@@ -80,7 +86,9 @@ export default function SettingsPage() {
     if (json.settings) setSettings(json.settings);
   }
 
-  if (loading || !settings) {
+  if (!loading && !settings) return <p role="alert" className="m-auto p-6">Settings could not load. Refresh to try again.</p>;
+
+  if (!settings) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-4">
         <div className="w-9 h-9 rounded-full border-2 border-ink-faint/25 border-t-ink animate-spin" />

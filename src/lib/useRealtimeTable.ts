@@ -33,7 +33,6 @@ export function useRealtimeQuery<T>(
 
   useEffect(() => {
     reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [depsKey]);
 
   useEffect(() => {
