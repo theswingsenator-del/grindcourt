@@ -87,6 +87,7 @@ function LoginForm() {
           {checking ? "Verifying..." : "Report for duty"}
         </button>
       </form>
+      <a href="/walkthrough.html" className="text-center text-sm underline">Watch a sample case →</a>
     </div>
   );
 }

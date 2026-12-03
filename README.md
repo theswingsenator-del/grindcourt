@@ -1,41 +1,38 @@
 # GrindCourt
 
-Accountability PWA for partners committing to goals with real money on the line.
+Two accountability partners agree on deadlines, share progress, and review consequences when a commitment slips. This repository contains the personal edition of a Next.js and Supabase PWA.
 
-**Original personal version** built for two partners as a proof-of-concept. Features real-money commitments, escalating fines, proof submission, and appeals.
+[Open the live sign-in page](https://grindcourt.samandjaytech.com/) · [Read the case study](https://emmanuel-oladele.vercel.app/projects/grindcourt)
 
-**Tech:** Next.js, Supabase Realtime, PostgreSQL, Tailwind CSS, PWA
+[Watch the animated case walkthrough](public/walkthrough.gif)
 
-## Features
+## Review a case
 
-- Real money accountability: commitments lock in funds
-- Automatic fine escalation on missed goals
-- Proof submission and appeal system
-- Live Supabase Realtime updates
-- Offline-capable service worker
-- Installable on mobile (no app store needed)
-- Role-based access (partner A/B view)
+Open [the animated walkthrough](public/walkthrough.html) in a browser after checkout, or visit `/walkthrough.html` when running this revision locally. Five chapters follow a fictional proposal through commitment, fine assessment, payment proof, notification and weekly review. Each implementation link opens the relevant source. The sample runs entirely in the browser.
 
-## Setup
+| Follow the decision | Inspect the implementation |
+| --- | --- |
+| Which overdue tasks qualify for enforcement? | [Scheduled scan](src/app/api/cron/scan/route.ts), [detectors](src/lib/violations.ts) |
+| Why was this amount assessed? | [Recent-offense lookup and decay](src/lib/issueFine.ts), [fine ladder](src/lib/fines.ts), [boundary tests](tests/fines.test.mjs) |
+| Who can submit and approve a receipt? | [Image receipt upload](src/app/api/fines/proof/route.ts), [partner approval](src/app/api/fines/approve/route.ts), [appeals](src/app/api/fines/appeal/route.ts) |
+| How does the other device see a change? | [Realtime subscription](src/lib/useRealtimeTable.ts), [notification delivery](src/lib/notify.ts), [push worker](public/sw.js) |
+| What can a partner review each week? | [Report query](supabase/migrations/0011_partner_weekly_review.sql), [report page](src/app/review/page.tsx), [PostgreSQL regression test](tests/review.test.mjs) |
+| How does personal work stay private? | [Task visibility and personal-stake policies](supabase/migrations/0009_personal_mode.sql) |
 
-```bash
-npm install
+Payments happen outside the app. GrindCourt records a fine, accepts an image receipt, and lets the other partner approve it. Staff administration, video evidence and client deployment metrics require separate evidence from the private edition.
 
-# Configure environment
-cp .env.example .env.local
-# Fill in: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+## Run locally
 
-# Run
-npm run dev  # http://localhost:3000
+Use Node.js 24. For the walkthrough, an empty environment is sufficient.
 
-# Deploy
-vercel
+```sh
+npm ci
+npm test
+npm run dev
 ```
 
-## Database
+Open [the local walkthrough](http://localhost:3000/walkthrough.html). For the authenticated app, copy `.env.example` to `.env.local`, configure your Supabase project, and apply the SQL in [migrations](supabase/migrations) in numeric order. At 0002, create the two Auth users using the email mapping in [the login form](src/app/login/page.tsx) and replace the template UUIDs before executing it. Configure VAPID for push, the AI provider for judging and planning, and an authenticated scheduled call to the cron scan for enforcement. Keep the service-role key on the server.
 
-Uses Supabase PostgreSQL. Run migrations:
-```bash
-npx supabase migration up
-npx node scripts/seed.js  # if needed
-```
+Sign in, open **Inbox → Open weekly partner review**, and switch between Monday–Sunday UTC weeks. The report counts approved shared tasks by due date and fines by issue date. Their statuses are current when the report runs. An existing installation through migration 0010 needs only migration 0011 for this report.
+
+Run `npm run build` for production verification. CI runs the domain and database tests, lints the review page and builds the app.

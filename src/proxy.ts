@@ -8,6 +8,7 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (
+    pathname === "/walkthrough.html" ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/cron") || // protected by CRON_SECRET instead
     pathname.startsWith("/manifest") ||

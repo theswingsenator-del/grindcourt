@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A case through GrindCourt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191916;color:#f6f0e2;font:17px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(20px,5vw,64px)}header,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}header{border-bottom:1px solid #66675d;padding-bottom:18px}b,kbd,small{font:700 12px/1.45 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}header b{font-size:18px}header span{color:#c2c2ae}article{margin: clamp(24px,5vw,62px) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,62px);align-items:center}h1{font:normal clamp(48px,7vw,88px)/.98 Georgia,serif;letter-spacing:-.055em;margin:16px 0}p{color:#d0cec0;max-width:40ch}a{color:inherit;text-underline-offset:4px}.sheet{background:#f6eedb;color:#28251f;padding:clamp(22px,4vw,45px);border-top:9px solid #e85834;box-shadow:6px 7px 0 #49483e;min-height:280px}.sheet h2{font:normal clamp(30px,4vw,50px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:32px 0 22px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #bdb6a6}.row strong{text-align:right}.stamp{display:inline-block;margin-top:16px;border:2px solid #953d28;color:#953d28;padding:4px 10px;transform:rotate(-3deg)}button{color:inherit;background:none;border:1px solid #77766a;padding:10px 14px;font:inherit;cursor:pointer}button:hover,button[aria-current=true]{background:#f6eedb;color:#191916}button:focus-visible,a:focus-visible{outline:3px solid #ff9368;outline-offset:3px}footer{border-top:1px solid #66675d;padding-top:20px;margin-top:26px}nav{display:flex;gap:5px;flex-wrap:wrap}.enter{animation:arrive .5s ease-out}@keyframes arrive{from{opacity:.35;transform:translateY(10px) rotate(1deg)}}@media(max-width:680px){article{grid-template-columns:1fr}.sheet{min-height:0}h1{font-size:50px}}@media(prefers-reduced-motion:reduce){.enter{animation:none}}
+</style>
+<main><header><b>GrindCourt</b><span>Interactive walkthrough · Sample data</span></header>
+<article><section><small id="chapter"></small><h1 id="title">A case through GrindCourt</h1><p id="copy"></p><a id="source">Inspect the implementation ↗</a></section>
+<section class="sheet" id="sheet" aria-label="Illustrated case record"><small>Partner docket / GC–014</small><h2 id="record"></h2><div id="rows"></div><kbd class="stamp" id="stamp"></kbd></section></article>
+<footer><nav id="chapters" aria-label="Chapters"></nav><button id="play" type="button">Play walkthrough</button></footer>
+<noscript>Enable JavaScript to play this walkthrough.</noscript></main>
+<script>
+const scenes = [
+ {name:"Commit", title:"Put a date on it.",copy:"A partner commits to delivering a client proposal. Its deadline gives the scheduled scan a specific task to evaluate.",record:"Deliver client proposal",rows:[["Owner","Partner A"],["Due","Monday · 16:00"],["Visibility","Shared docket"]],stamp:"Commitment filed",src:"app/api/tasks/route.ts"},
+ {name:"Enforce",title:"A missed deadline has a price.",copy:"The proposal is still open the following day. In this sample it is the second recent overdue offense for the same partner. The fine climbs one rung.",record:"₦25,000 assessed",rows:[["Violation","Task overdue"],["First rung","₦10,000"],["Current rung","2 of 5"]],stamp:"Fine issued",src:"lib/issueFine.ts"},
+ {name:"Resolve",title:"Show the receipt.",copy:"The partner pays outside the app and uploads an image. The other partner reviews the receipt. An eligible first offense also has an appeal path.",record:"Payment proof",rows:[["Evidence","Receipt image"],["Storage","Private bucket"],["Decision","Partner approval"]],stamp:"Payment approved",src:"app/api/fines/approve/route.ts"},
+ {name:"Notify",title:"Keep both dockets current.",copy:"A database change triggers a subscribed screen to reload its query. The notification service also sends a web push to subscribed devices.",record:"Ledger updated",rows:[["Event","Fine status changed"],["Channel","Postgres changes"],["Device","Push subscription"]],stamp:"Update delivered",src:"lib/useRealtimeTable.ts"},
+ {name:"Review",title:"Close the week.",copy:"The weekly partner review groups approved shared work by due date and fines by issue date. The sample receipt has been approved, so it has left the review queue.",record:"Weekly partner review",rows:[["Completed / due","3 / 4"],["Fines issued","1"],["Proofs awaiting review","0"]],stamp:"Week reviewed",src:null}
+];
+const get = id => document.getElementById(id);
+let index = 0, timer;
+function stop(){clearInterval(timer);timer=null;get("play").textContent=index===scenes.length-1?"Replay walkthrough":"Play walkthrough";}
+function show(i){
+ index=i;const s=scenes[i];get("chapter").textContent="Chapter "+(i+1)+" / "+scenes.length;
+ get("title").textContent=s.title;get("copy").textContent=s.copy;get("record").textContent=s.record;get("stamp").textContent=s.stamp;
+ const link=get("source");link.hidden=!s.src;if(s.src)link.href="https://github.com/theswingsenator-del/grindcourt/blob/bcc90c0014fbf3b17a081196c3e9ab1dde5a66a6/src/"+s.src;
+ get("rows").replaceChildren(...s.rows.map(([label,value])=>{const row=document.createElement("div");row.className="row";const strong=document.createElement("strong");strong.textContent=value;row.append(label,strong);return row;}));
+ [...get("chapters").children].forEach((button,n)=>button.setAttribute("aria-current",String(n===i)));
+ const sheet=get("sheet");sheet.classList.remove("enter");void sheet.offsetWidth;sheet.classList.add("enter");
+}
+scenes.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.onclick=()=>{show(i);stop();};get("chapters").append(b);});
+get("play").onclick=()=>{if(timer){stop();return;}if(index===scenes.length-1)show(0);get("play").textContent="Pause";timer=setInterval(()=>{show(index+1);if(index===scenes.length-1)stop();},6500);};show(0);
+</script></html>

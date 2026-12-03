@@ -4,7 +4,7 @@
 // Nth time this user has done THIS violation type", and the rung is
 // derived from that Nth count plus the violation type's starting severity.
 
-import { ViolationType } from "./types";
+import type { ViolationType } from "./types";
 
 const LADDER = [10_000, 25_000, 50_000, 100_000, 150_000] as const;
 const CEILING = 150_000;
