@@ -23,7 +23,7 @@ function stop(){clearInterval(timer);timer=null;get("play").textContent=index===
 function show(i){
  index=i;const s=scenes[i];get("chapter").textContent="Chapter "+(i+1)+" / "+scenes.length;
  get("title").textContent=s.title;get("copy").textContent=s.copy;get("record").textContent=s.record;get("stamp").textContent=s.stamp;
- const link=get("source");link.hidden=!s.src;if(s.src)link.href="https://github.com/theswingsenator-del/grindcourt/blob/bcc90c0014fbf3b17a081196c3e9ab1dde5a66a6/src/"+s.src;
+ const link=get("source");link.hidden=!s.src;if(s.src)link.href="https://github.com/theswingsenator-del/grindcourt/blob/main/src/"+s.src;
  get("rows").replaceChildren(...s.rows.map(([label,value])=>{const row=document.createElement("div");row.className="row";const strong=document.createElement("strong");strong.textContent=value;row.append(label,strong);return row;}));
  [...get("chapters").children].forEach((button,n)=>button.setAttribute("aria-current",String(n===i)));
  const sheet=get("sheet");sheet.classList.remove("enter");void sheet.offsetWidth;sheet.classList.add("enter");
