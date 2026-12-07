@@ -4,6 +4,8 @@
 
 A missed deadline becomes a case. GrindCourt records which commitment slipped, calculates a fine from that partner’s recent history, and lets the other partner review the receipt. The weekly report brings outstanding work and proof requests into one view.
 
+[![Verify](https://github.com/theswingsenator-del/grindcourt/actions/workflows/ci.yml/badge.svg)](https://github.com/theswingsenator-del/grindcourt/actions/workflows/ci.yml)
+
 **Stack** · Next.js App Router, TypeScript, PostgreSQL, Supabase Auth and Realtime, Web Push
 
 [Explore the weekly report](https://theswingsenator-del.github.io/grindcourt/) · [Play the case walkthrough](https://theswingsenator-del.github.io/grindcourt/walkthrough.html)
