@@ -37,7 +37,24 @@ export async function POST(req: NextRequest) {
   const { data: violation } = await db.from("violations").select("*").eq("id", fine.violation_id).single();
   if (!violation) return NextResponse.json({ ok: false, error: "violation not found" }, { status: 404 });
 
-  await db.from("fines").update({ status: "bid_pending" }).eq("id", fineId);
+  // A bid can only lower the fine, and the reason is capped before it reaches the AI judge.
+  if (proposedAmount > Number(fine.amount)) {
+    return NextResponse.json({ ok: false, error: "a bid cannot be higher than the fine" }, { status: 400 });
+  }
+  if (reasonText.length > 1000) {
+    return NextResponse.json({ ok: false, error: "reason_text must be 1000 characters or fewer" }, { status: 400 });
+  }
+
+  // Claim the fine atomically: only one concurrent request can flip issued -> bid_pending.
+  const { data: claimed } = await db
+    .from("fines")
+    .update({ status: "bid_pending" })
+    .eq("id", fineId)
+    .eq("status", "issued")
+    .select("id");
+  if (!claimed || claimed.length === 0) {
+    return NextResponse.json({ ok: false, error: "a bid on this fine is already being judged" }, { status: 409 });
+  }
 
   const result = await judgeFine(violation, fine, proposedAmount, reasonText, violation.streak_count_at_time);
 
