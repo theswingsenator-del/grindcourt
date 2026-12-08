@@ -36,4 +36,4 @@ jobs:
     concurrency: grindcourt-reviewer-pages
     steps:
       - id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
