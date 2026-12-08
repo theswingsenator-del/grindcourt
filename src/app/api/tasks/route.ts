@@ -60,6 +60,10 @@ export async function PATCH(req: NextRequest) {
 
   const { data: existing } = await db.from("tasks").select("*").eq("id", id).single();
   if (!existing) return NextResponse.json({ ok: false, error: "task not found" }, { status: 404 });
+  // The admin client bypasses row-level security, so ownership must be enforced here.
+  if (existing.owner_id !== me.id) {
+    return NextResponse.json({ ok: false, error: "only the task owner can change this task" }, { status: 403 });
+  }
 
   const updates: Record<string, unknown> = {};
   if (typeof body.title === "string") updates.title = body.title.trim();
