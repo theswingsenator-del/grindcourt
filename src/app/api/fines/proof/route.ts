@@ -17,8 +17,19 @@ export async function POST(req: NextRequest) {
   if (typeof fineId !== "string" || !fineId || !(file instanceof File)) {
     return NextResponse.json({ ok: false, error: "fine_id and file are required" }, { status: 400 });
   }
-  if (!file.type.startsWith("image/")) {
-    return NextResponse.json({ ok: false, error: "file must be an image" }, { status: 400 });
+  // Allowlist real image types (not just "image/*", which admits SVG with scripts) and cap size.
+  const EXT_BY_MIME: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/heic": "heic",
+  };
+  const ext = EXT_BY_MIME[file.type];
+  if (!ext) {
+    return NextResponse.json({ ok: false, error: "file must be a JPEG, PNG, WebP or HEIC image" }, { status: 400 });
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    return NextResponse.json({ ok: false, error: "image must be 8 MB or smaller" }, { status: 413 });
   }
 
   const db = createSupabaseAdminClient();
@@ -30,7 +41,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "only the fined user can submit proof" }, { status: 403 });
   }
 
-  const ext = file.name.split(".").pop() || "jpg";
+  if (!["issued", "accepted", "paid_pending_proof"].includes(fine.status)) {
+    return NextResponse.json({ ok: false, error: `fine is ${fine.status}, proof cannot be submitted` }, { status: 400 });
+  }
+
+  // Extension comes from the validated MIME type, never from the user's filename (path traversal).
   const path = `${fine.id}/${Date.now()}.${ext}`;
   const bytes = new Uint8Array(await file.arrayBuffer());
 
