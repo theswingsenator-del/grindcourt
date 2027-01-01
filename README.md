@@ -14,7 +14,7 @@ A missed deadline becomes a case. GrindCourt records which commitment slipped, c
 
 *Captured from the running application with fictional partner records.*
 
-[Watch the animated case walkthrough](public/walkthrough.gif) · [Read the case study](https://emmanuel-oladele.vercel.app/projects/grindcourt) · [Partner sign-in](https://grindcourt.samandjaytech.com/)
+[Watch the animated case walkthrough](public/walkthrough.gif) · [Read the case study](https://emmanueloladele.vercel.app/projects/grindcourt) · [Partner sign-in](https://grindcourt.samandjaytech.com/)
 
 ## Trace a case through the code
 
